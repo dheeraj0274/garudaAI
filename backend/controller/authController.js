@@ -85,59 +85,65 @@ export const sendOtp = async (req, res) => {
 
 export const verifyOtpAndRegister = async (req, res) => {
   const { email, name, password, userOTP } = req.body;
+
   try {
-        const response = await verifyOTP(userOTP);
+    const response = await verifyOTP(email, userOTP);
 
-        if(!response.data.success){
-          return response.data
-        }
-  
-   
-    const hashedPassword = await bcrypt.hash(password,10);
+    if (!response.success) {
+      return res.status(400).json(response);
+    }
 
-    const user =  new User({
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = new User({
       name,
       email,
-      password:hashedPassword
-    })
+      password: hashedPassword
+    });
 
     const savedUser = await user.save();
-    const token = signToken(savedUser._id)
 
-    res.cookie('token' , token, {
-      httpOnly:true,
-      sameSite:process.env.NODE_ENV==='production' ? "none":"lax",
-      secure:process.env.NODE_ENV==='production',
-      maxAge:24*60*60*1000
+    const token = signToken(savedUser._id);
 
-    })
-      const templatePath = path.join(process.cwd(), "utils", "congrats.html");
-      let welcome = fs.readFileSync(templatePath, "utf-8");
-      welcome=welcome.replace("{{name}}" , name)
+    res.cookie("token", token, {
+      httpOnly: true,
+      sameSite: process.env.NODE_ENV === "production"
+        ? "none"
+        : "lax",
+      secure: process.env.NODE_ENV === "production",
+      maxAge: 24 * 60 * 60 * 1000
+    });
 
-         sendEmail({
+    const templatePath = path.join(
+      process.cwd(),
+      "utils",
+      "congrats.html"
+    );
+
+    let welcome = fs.readFileSync(templatePath, "utf-8");
+
+    welcome = welcome.replace("{{name}}", name);
+
+    sendEmail({
       to: email,
-      subject: "Welcom eto Garuda-AI",
-      html:welcome
-      
+      subject: "Welcome to Garuda-AI",
+      html: welcome
     }).catch(console.error);
 
-    res.status(201).json({
-      success:true,
+    return res.status(201).json({
+      success: true,
       savedUser,
-      message:'User registered successfully'
-    })
-    
+      message: "User registered successfully"
+    });
 
   } catch (error) {
-
-
-    res.status(500).json({
-      succes:false,
-      error:error.message
-    })
+    return res.status(500).json({
+      success: false,
+      error: error.message
+    });
   }
 };
+
 
 export const login = async (req, res) => {
   const { email, password } = req.body;
