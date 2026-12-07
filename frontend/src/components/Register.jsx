@@ -129,6 +129,8 @@ console.log(res.data)
     if(res.data.success){
       toast.success(res.data.message);
       setOtp(false);
+       setLoggedIn(true);
+      localStorage.setItem('loggedIn','true')
     closeLogin()
     }
 
