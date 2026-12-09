@@ -47,8 +47,10 @@ export const AuthProvider = ({ children }) => {
       setLoggedIn(false);
     } finally {
       setLoading(false);
-    }
-  };
+    } 
+
+  }; 
+  
 
   
   useEffect(() => {
