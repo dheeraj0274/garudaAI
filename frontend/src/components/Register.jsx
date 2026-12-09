@@ -219,22 +219,30 @@ console.log(res.data)
                 {otp &&(
                 <div className="flex flex-col items-center gap-2">
                 
-                  <InputOTP
-                  value={userOtp}
-                  onChange={(val)=>setUserOtp(val)} 
-                  maxLength={4}>
-                    <InputOTPGroup className='text-white gap-1'>
-                      <InputOTPSlot index={0} />
-                      <InputOTPSlot index={1} />
-                      <InputOTPSlot index={2} />
-                  
-                    
-                    
-                      <InputOTPSlot index={3} />
-                        </InputOTPGroup>
-                     
-                    
-                  </InputOTP>
+                 <InputOTP
+  value={userOtp}
+  onChange={(val) => setUserOtp(val)}
+  maxLength={4}
+>
+       <InputOTPGroup className="text-white gap-2">
+    {[0, 1, 2, 3].map((index) => (
+      <InputOTPSlot
+        key={index}
+        index={index}
+        className="
+          border border-zinc-600
+          rounded-md
+          w-12 h-12
+          text-white
+          data-[active=true]:border-green-500
+          data-[active=true]:ring-2
+          data-[active=true]:ring-green-500/30
+          transition-all duration-200
+        "
+      />
+    ))}
+     </InputOTPGroup>
+    </InputOTP>
                   <span className="text-gray-400 text-[12px]">Otp sent to the email</span>
                   </div>
                 )}
