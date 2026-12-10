@@ -4,6 +4,7 @@ import otp from "../config/models/otp.js";
 import { signToken } from "../utils/authutiils.js";
 import sendEmail from "../utils/sendEmail.js";
 import verifyOTP from "../utils/verifyOTP.js";
+import verifyLoginOtp from "../utils/verifyLoginOtp.js";
 
 
 import fs from "fs";
@@ -146,7 +147,7 @@ export const verifyOtpAndRegister = async (req, res) => {
 
 
 export const login = async (req, res) => {
-  const { email, password } = req.body;
+  const { email, password  , userOTP} = req.body;
 
   const user = await User.findOne({ email });
 
@@ -164,13 +165,22 @@ export const login = async (req, res) => {
 
       })
     }
-  const isMatched = await bcrypt.compare(password, user.password);
+  const isMatched =  bcrypt.compare(password, user.password);
 
   if (!isMatched)
     return res.status(401).json({
       success: false,
       message: "Incorrect Password",
     });
+    //otp verification
+
+    const verification = await verifyLoginOtp(email , userOTP)
+    console.log(verification)
+
+    if(!verification.success){
+      return res.status(400).json(verification)
+    }
+
 
   const token = signToken(user.id);
   res.cookie("token", token, {
