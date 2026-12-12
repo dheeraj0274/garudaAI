@@ -6,12 +6,7 @@ const verifyOTP = async (email, userOTP) => {
 
     const isUser = await User.findOne({ email });
 
-    if (isUser) {
-      return {
-        success: false,
-        message: "Already registered"
-      };
-    }
+   
 
     if (!otpRecord) {
       return {
