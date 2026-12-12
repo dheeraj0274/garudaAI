@@ -4,7 +4,7 @@ import otp from "../config/models/otp.js";
 import { signToken } from "../utils/authutiils.js";
 import sendEmail from "../utils/sendEmail.js";
 import verifyOTP from "../utils/verifyOTP.js";
-import verifyLoginOtp from "../utils/verifyLoginOtp.js";
+
 
 
 import fs from "fs";
@@ -18,15 +18,20 @@ import path from "path";
 
 export const sendOtp = async (req, res) => {
   try {
-    const { name, email, password } = req.body;
+    const { name, email, password , purpose } = req.body;
+     const isUser = await User.findOne({ email });
 
-    const isUser = await User.findOne({ email });
-    if (isUser) {
-      return res.status(409).json({
-        success: false,
-        message: "User already exists",
-      });
+    if(purpose=="register" && isUser){
+      return res.status(201).json({success:false,message:"Account already exist! please login "})
+
     }
+     if(purpose=="login" && !isUser){
+      return res.status(201).json({success:false,message:"Account not found! Register first "})
+
+    }
+
+   
+   
     await otp.deleteMany({ email });
 
     const userOTP = Math.floor(1000 + Math.random() * 9000).toString();
@@ -173,8 +178,9 @@ export const login = async (req, res) => {
       message: "Incorrect Password",
     });
     //otp verification
+  
 
-    const verification = await verifyLoginOtp(email , userOTP)
+    const verification = await verifyOTP(email , userOTP)
     console.log(verification)
 
     if(!verification.success){
